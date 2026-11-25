@@ -8,7 +8,11 @@ import { exposure, formatExposure, recallFor, type Exposure } from "./adapter.ts
 import { cases, prompts } from "./cases.ts";
 import { parseSelection, selectionOptions, selectNotes } from "./select.ts";
 
-const { values, positionals } = parseArgs({ args: Bun.argv.slice(2), allowPositionals: true, options: selectionOptions });
+const { values, positionals } = parseArgs({
+    args: Bun.argv.slice(2),
+    allowPositionals: true,
+    options: { ...selectionOptions, "normalize-horizontal-whitespace": { type: "boolean" } },
+});
 assert(positionals.length, "usage: bun src/exposure.ts [selection flags] <adapter>...");
 const selection = parseSelection(values);
 const adapters = positionals.map(path => resolve(path));
@@ -18,7 +22,8 @@ for (const adapter of adapters) {
     const state = mkdtempSync(resolve(tmpdir(), "stale-recall-state-"));
     try {
         for (const item of cases.map(entry => selectNotes(entry, selection))) {
-            const row = exposure(item, basename(adapter, extname(adapter)), recallFor(adapter, item, texts.get(item.id)!, state));
+            const recall = recallFor(adapter, item, texts.get(item.id)!, state);
+            const row = exposure(item, basename(adapter, extname(adapter)), recall, values["normalize-horizontal-whitespace"]);
             rows.push(row);
             console.error(JSON.stringify(row));
         }

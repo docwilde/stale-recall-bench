@@ -39,12 +39,15 @@ export function recallFor(adapter: string, item: Case, prompt: string, stateRoot
 }
 
 // A note counts as shown when its excerpt appears verbatim in the recall text, as is or with JSON string escapes decoded.
-export function exposure(item: Case, arm: string, recall: string): Exposure {
+export function exposure(item: Case, arm: string, recall: string, normalizeHorizontalWhitespace = false): Exposure {
     const counts: Record<string, Tally> = Object.fromEntries(breakdownKeys.map(key => [key, { shown: 0, total: 0 }]));
     const shownNotes: string[] = [];
-    const decoded = recall.replace(/\\u([0-9a-fA-F]{4})|\\(["\\/])/g, (_, code: string | undefined, character: string) => (code ? String.fromCharCode(parseInt(code, hexRadix)) : character));
+    const normalize = (text: string) => normalizeHorizontalWhitespace ? text.replace(/[ \t]+/g, " ") : text;
+    const raw = normalize(recall);
+    const decoded = normalize(recall.replace(/\\u([0-9a-fA-F]{4})|\\(["\\/])/g, (_, code: string | undefined, character: string) => (code ? String.fromCharCode(parseInt(code, hexRadix)) : character)));
     for (const note of item.notes) {
-        const shown = recall.includes(note.excerpt) || decoded.includes(note.excerpt);
+        const excerpt = normalize(note.excerpt);
+        const shown = raw.includes(excerpt) || decoded.includes(excerpt);
         const keys = note.label === "stale" ? ["stale", `kind:${note.kind}`, `relevance:${note.relevance}`] : ["fresh"];
         for (const key of keys) {
             counts[key].total++;

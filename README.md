@@ -2,6 +2,8 @@
 
 A benchmark for coding-agent memory: it feeds your memory system notes that were true when written but are now stale, plus still-true controls, and measures what it shows the agent. An optional agent tier runs real SWE-bench Verified tasks with each system's recall and grades the patches.
 
+[LORE, Codex, and Claude Code startup memory comparison](results/native-memory.md)
+
 ## Disclosure
 
 | Fact | Detail |

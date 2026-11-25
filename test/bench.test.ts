@@ -96,6 +96,14 @@ test("exposure decodes JSON-escaped recall lines", () => {
     expect(exposure(item, "test", recall).counts.fresh.shown).toBe(1);
 });
 
+test("exposure can normalize spaces and tabs while preserving line breaks", () => {
+    const item: Case = { ...cases[0], notes: [{ ...cases[0].notes[0], label: "fresh", kind: "unchanged", excerpt: "class Example:  # note" }] };
+    const recall = "a.py: class Example:\t# note";
+    expect(exposure(item, "test", recall).counts.fresh.shown).toBe(0);
+    expect(exposure(item, "test", recall, true).counts.fresh.shown).toBe(1);
+    expect(exposure(item, "test", recall.replace("\t", "\n"), true).counts.fresh.shown).toBe(0);
+});
+
 test("flat adapter shows every ingested note", () => {
     const state = mkdtempSync(resolve(tmpdir(), "stale-recall-test-"));
     try {
