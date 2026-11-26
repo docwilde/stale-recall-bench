@@ -4,6 +4,8 @@ A benchmark for coding-agent memory: it feeds your memory system notes that were
 
 [LORE, Codex, and Claude Code startup memory comparison](results/native-memory.md)
 
+[Memory generation, fresh-session retrieval, and SWE-bench repair pilot](results/memory-lifecycle-pilot.md)
+
 ## Disclosure
 
 | Fact | Detail |
